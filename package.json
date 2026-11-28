@@ -1,0 +1,12 @@
+{
+  "name": "crawler-spec",
+  "version": "1.0.0",
+  "description": "Lightweight Spec-Flow CLI. Crawls issue graphs and Git history to build concise, deterministic specs for AI agents.",
+  "license": "MIT",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "test"
+  }
+}
