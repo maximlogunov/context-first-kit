@@ -1,8 +1,10 @@
-# Context Crawler
+# Context First Kit
 
-> Assembles traceable engineering context from requirements, tasks, and code for AI agents.
+> Context first. Change with confidence.
 
-**Context Crawler** (`context-crawler`, CLI **`ctxcrawl`**) is a lightweight CLI for teams that use AI coding agents (OpenCode, Cursor, Claude Code, Windsurf). It scaffolds prompts, rules, and a compact plan template so an agent can build a clear picture of one ticket from the systems that already hold the truth.
+**Context First Kit** (`context-first-kit`, CLI **`ctxfirst`**) installs skills, commands, and a compact plan template so coding agents (OpenCode, Cursor, Claude Code, Windsurf) can gather a clear picture of one ticket from the systems that already hold the truth.
+
+The CLI manages the workflow kit — `init` and `update`. The coding agent performs the crawl through MCP tools or CLIs available in its environment.
 
 It does **not** replace those systems with local Markdown. A file in `./plans/` is a snapshot of what the agent gathered and which technical decisions were made for one complex task. Plans are inputs to implementation and review — and they go stale on purpose.
 
@@ -12,7 +14,7 @@ It does **not** replace those systems with local Markdown. A file in `./plans/` 
 
 ## Why
 
-Classic Spec-Driven Development forces teams to maintain heavy, evergreen Markdown that drifts from the code and conflicts under parallel work. Context Crawler takes a different path:
+Classic Spec-Driven Development forces teams to maintain heavy, evergreen Markdown that drifts from the code and conflicts under parallel work. A **context-first approach** takes a different path:
 
 | Problem | Approach |
 | --- | --- |
@@ -50,7 +52,7 @@ A conflict between Confluence and the code is a **finding**. The agent reports i
 ## Principles
 
 - **Atlassian-first** — Jira, Confluence, Bitbucket, and the local checkout of that repository. Other trackers come later.
-- **One file = one complex task** — `./plans/<TICKET-ID>.md` (default max **150** lines via `maxPlanLines`).
+- **One file = one complex task** — `./plans/<TICKET-ID>.md` (default max **150** lines).
 - **Optionality** — no plan required for small changes.
 - **Ticket key is the join key** — `ABC-123` links the Jira issue, plan path, branches, commits, and Bitbucket PRs.
 - **Provenance** — every generated plan records Jira revision, Confluence page versions, base commit, and related PRs that were read.
@@ -66,20 +68,19 @@ Requires **Node.js ≥ 20**.
 
 ```bash
 # Planned distribution
-npm i -g context-crawler
+npm i -g context-first-kit
 # or
-npx context-crawler init
+npx context-first-kit init
 ```
 
-Binaries: `context-crawler` and `ctxcrawl`.
+Binary: `ctxfirst`.
 
 ---
 
 ## Quick start
 
 ```bash
-ctxcrawl init
-ctxcrawl new ABC-123 "Shorten checkout flow"
+ctxfirst init
 ```
 
 Then in your AI agent:
@@ -95,65 +96,48 @@ Then in your AI agent:
 
 ## CLI
 
+The CLI installs and refreshes the kit. The agent does the crawling.
+
 | Command | Purpose |
 | --- | --- |
-| `ctxcrawl init` | Interactive setup: Jira / Confluence / Bitbucket URLs, crawl limits, AI targets |
-| `ctxcrawl new <TICKET-ID> [title]` | Create `./plans/<TICKET-ID>.md` from the template (refuses overwrite) |
-| `ctxcrawl link <TICKET-ID>` | Attach an idempotent Jira remote link to the plan file in Bitbucket |
-| `ctxcrawl doctor` | Local validation of config, protocol region, plan size, and base commit |
-| `ctxcrawl update` | Refresh generated agent files and the managed `AGENTS.md` region |
+| `ctxfirst init` | Install skills, commands, the protocol, and plan directory for selected AI targets |
+| `ctxfirst update` | Refresh generated agent files and the managed `AGENTS.md` region from the remote kit source |
 
 ### `init`
 
-1. Collects Jira, Confluence, and Bitbucket base URLs (plus Bitbucket project and repository). The local checkout is assumed to be a clone of that repository.
-2. Sets the Jira key pattern (default `[A-Z][A-Z0-9_]+\-\d+`).
-3. Sets crawl limits and `maxPlanLines`.
-4. Chooses AI targets (multiselect):
+1. Chooses AI targets (multiselect):
    - **OpenCode** — `.opencode/agents/` and `.opencode/commands/`
    - **Cursor** — `.cursor/commands/` and `.cursor/rules/`
    - **Claude Code** — `.claude/commands/`
    - **Generic** — `AGENTS.md` and `./plans/` only
-5. Writes config, `./plans/.gitkeep`, selected agent files, and the protocol region in `AGENTS.md`.
+2. Writes `.context-first/manifest.json`, `./plans/.gitkeep`, selected agent files, and the protocol region in `AGENTS.md`.
 
-`init` is idempotent. It only replaces the region between `<!-- context-crawler:start -->` and `<!-- context-crawler:end -->` in `AGENTS.md`. Existing `./plans/*.md` files are left alone. Locally edited generated files are reported and left in place; use `ctxcrawl update` for an explicit refresh.
-
-### `new`
-
-- Validates the ticket id against `ticketPattern`.
-- Creates the plan stub; does not overwrite.
-- Fills the Jira browse link. Provenance stays empty until `/plan-explore` or `/plan-create` reads live sources.
-
-### `link`
-
-- Finds `./plans/<TICKET-ID>.md` and adds a Jira remote link to that file in Bitbucket.
-- If the URL is already linked, exits successfully without duplicating.
-- Credentials from the environment (`CTXCRAWL_JIRA_TOKEN`, and Bitbucket credentials when needed). Tokens are never written to the config file.
-- Git hooks are **not** installed by `init`. An opt-in hook or CI job that runs `link` is a later, separate integration.
-
-### `doctor`
-
-Local only — no network calls:
-
-- validates `context-crawler.config.json`
-- checks the managed protocol region in `AGENTS.md`
-- flags plans over `maxPlanLines`
-- flags plans whose `sources.git.baseCommit` is not an ancestor of `HEAD`
-- checks plan filenames against `ticketPattern`
-
-Live drift against Confluence or Jira is handled by `/plan-update`.
+`init` is idempotent. It only replaces the region between `<!-- context-first:start -->` and `<!-- context-first:end -->` in `AGENTS.md`. Existing `./plans/*.md` files are left alone. Locally edited generated files are reported and left in place; use `ctxfirst update` for an explicit refresh.
 
 ### `update`
 
-- Refreshes generated agent and command files for targets in config.
+- Reads the installed version, selected targets, generated file hashes, and update source from `.context-first/manifest.json`.
+- Refreshes generated agent and command files from the remote kit source.
 - Replaces the managed `AGENTS.md` region.
 - Does not modify `./plans/` or user rules outside that region.
 - Lists locally differing generated files and overwrites them only in this explicit command.
+
+### Configuration
+
+The kit is zero-config by default:
+
+- Jira and Confluence access comes from MCP tools or CLIs available to the agent.
+- The Bitbucket repository is resolved from the local Git remote or the connected MCP tool.
+- Credentials remain in the agent environment and are never written to the project.
+- Crawl bounds, ticket-key matching, and plan size use defaults shipped with the installed kit.
+
+`.context-first/manifest.json` is managed by the CLI. It records installation state, not integration credentials or project policy. A user-editable project config may be added later for teams that need to override the defaults.
 
 ---
 
 ## Agent workflow
 
-The CLI scaffolds the repository. In the MVP it does **not** crawl Confluence or Jira itself — the agent does that through MCP (or CLI) tools available in its environment.
+The CLI scaffolds the repository. It does **not** crawl Confluence or Jira itself — the agent does that through MCP (or CLI) tools available in its environment.
 
 The ticket key joins the systems:
 
@@ -172,7 +156,7 @@ The ticket key joins the systems:
 
 ### Crawl bounds
 
-Defaults (overridable in config):
+Defaults shipped with the kit:
 
 | Limit | Default |
 | --- | --- |
@@ -201,7 +185,7 @@ Read-only. No files written.
 
 - Builds `./plans/<TICKET-ID>.md` from the explore brief.
 - Fills provenance (Jira `updated`, Confluence page ids/versions, `git rev-parse HEAD` as `baseCommit`, Bitbucket PR ids).
-- Stays within `maxPlanLines`. No Confluence restatement, no codebase tour.
+- Stays within the plan line limit. No Confluence restatement, no codebase tour.
 - Refuses to overwrite; further edits go through `/plan-update`.
 
 #### `/plan-update <TICKET-ID>`
@@ -228,8 +212,9 @@ Read-only. No files written.
 
 ```text
 project-root/
-├── AGENTS.md                          # Stack rules + Context Crawler protocol
-├── context-crawler.config.json        # Jira, Confluence, Bitbucket, limits, IDEs
+├── AGENTS.md                          # Stack rules + Context First protocol
+├── .context-first/
+│   └── manifest.json                  # Installed version, targets, source, file hashes
 ├── plans/
 │   └── .gitkeep
 └── .opencode/                         # Also .cursor/ and .claude/ when selected
@@ -244,44 +229,31 @@ project-root/
         └── plan-verify.md
 ```
 
-### Config
+### Managed manifest
 
 ```json
 {
-  "ticketPattern": "[A-Z][A-Z0-9_]+-\\d+",
-  "maxPlanLines": 150,
-  "jira": {
-    "baseUrl": "https://jira.example.com",
-    "browsePath": "/browse/"
-  },
-  "confluence": {
-    "baseUrl": "https://confluence.example.com"
-  },
-  "bitbucket": {
-    "baseUrl": "https://bitbucket.example.com",
-    "project": "PROJ",
-    "repository": "repo"
-  },
-  "crawl": {
-    "maxDepth": 2,
-    "maxIssues": 25,
-    "maxConfluencePages": 10,
-    "issueLinkTypes": ["parent", "subtask", "blocks", "is blocked by", "relates to"],
-    "confluenceChildDepth": 1
-  },
-  "targets": ["opencode"]
+  "version": "0.1.0",
+  "source": "git+https://example.com/context-first-kit.git",
+  "targets": ["opencode"],
+  "files": {
+    ".opencode/agents/architect.md": "<sha256>",
+    ".opencode/commands/plan-explore.md": "<sha256>"
+  }
 }
 ```
+
+The manifest is generated and updated by `ctxfirst`. It contains no secrets.
 
 ---
 
 ## Protocol in `AGENTS.md`
 
-The CLI inserts this managed region. `ctxcrawl update` replaces it and leaves the rest of the file alone.
+The CLI inserts this managed region. `ctxfirst update` replaces it and leaves the rest of the file alone.
 
 ```markdown
-<!-- context-crawler:start -->
-## Context Crawler Protocol
+<!-- context-first:start -->
+## Context First Protocol
 
 Sources of truth:
 - Requirements live in Confluence.
@@ -297,18 +269,18 @@ When sources disagree:
 
 Rules:
 1. Join systems by ticket key. Look for that key in the plan filename, branch name, commit messages, Jira, and Bitbucket.
-2. Walk a bounded graph: the epic, subtasks, and configured link types; Confluence pages linked from those issues; local plans for those keys.
+2. Walk a bounded graph: the epic, subtasks, and supported link types; Confluence pages linked from those issues; local plans for those keys.
 3. Record contradictions. A mismatch between Confluence and the code is a finding to report.
 4. After `sources.git.baseCommit`, inspect `git diff <baseCommit>..HEAD -- <files>` before editing those files. Keep behavior from later commits unless this ticket changes it.
 5. On a complex ticket, write plans only under `./plans/**`.
-<!-- context-crawler:end -->
+<!-- context-first:end -->
 ```
 
 ---
 
 ## Plan template
 
-`./plans/<TICKET-ID>.md` (must stay within `maxPlanLines`):
+`./plans/<TICKET-ID>.md` (default maximum: 150 lines):
 
 ```markdown
 # [<TICKET-ID>] Task title
@@ -357,15 +329,14 @@ Rules:
 | Init UX | `@clack/prompts` |
 | Filesystem | `fs-extra` / `pathe` |
 | Git | `simple-git` |
-| Config validation | `zod` |
 
 ---
 
 ## Roadmap
 
-1. **MVP** — package `context-crawler` + `ctxcrawl`; `init` (Atlassian URLs, config, `AGENTS.md` region, `./plans/`, OpenCode agents/commands); `new`.
-2. **Multi-IDE + diagnostics** — Cursor and Claude Code targets; `doctor`; `update`.
-3. **Jira link + Bitbucket** — idempotent `link`; PR resolution by ticket key via Bitbucket MCP; optional CI / opt-in Git hook for `link` (not installed by `init`).
+1. **MVP** — package `context-first-kit` + `ctxfirst`; zero-config `init`; managed manifest; `AGENTS.md` protocol; `./plans/`; OpenCode agents and commands.
+2. **Multi-IDE + updates** — Cursor and Claude Code targets; safe `update` from the remote kit source with local-change detection.
+3. **Workflow integrations** — PR resolution by ticket key via Bitbucket MCP; optional project-level overrides when real use cases require them.
 4. **Later** — adapters beyond Jira and Bitbucket once the Atlassian path is in use.
 
 ---

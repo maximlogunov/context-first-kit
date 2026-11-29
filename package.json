@@ -1,12 +1,22 @@
 {
-  "name": "context-crawler",
+  "name": "context-first-kit",
   "version": "0.0.0",
-  "description": "Assembles traceable engineering context from Confluence, Jira, Bitbucket, and code for AI agents.",
+  "description": "Context First Kit — installs skills and commands so coding agents gather traceable engineering context from Confluence, Jira, Bitbucket, and code.",
   "license": "MIT",
-  "author": "",
+  "author": "Maxim Logunov",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "test": "test"
-  }
+  },
+  "keywords": [
+    "context-first",
+    "ai-agents",
+    "jira",
+    "confluence",
+    "bitbucket",
+    "opencode",
+    "cursor",
+    "claude-code"
+  ]
 }
