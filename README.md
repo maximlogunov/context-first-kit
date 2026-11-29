@@ -1,20 +1,22 @@
 # Context First Kit
 
-> Context first. Change with confidence.
+> Read the sources. Don’t recreate them.
 
 **Context First Kit** (`context-first-kit`, CLI **`ctxfirst`**) installs skills, commands, and a compact plan template so coding agents (OpenCode, Cursor, Claude Code, Windsurf) can gather a clear picture of one ticket from the systems that already hold the truth.
+
+Requirements already live in Confluence, work in Jira, and implementation truth in code and Git history. AI workflows should read that context where it lives — not force teams to recreate it as local Markdown specifications.
 
 The CLI manages the workflow kit — `init` and `update`. The coding agent performs the crawl through MCP tools or CLIs available in its environment.
 
 It does **not** replace those systems with local Markdown. A file in `./plans/` is a snapshot of what the agent gathered and which technical decisions were made for one complex task. Plans are inputs to implementation and review — and they go stale on purpose.
 
-**Status:** specification / pre-MVP. The package is not published yet.
+**Status:** design / pre-MVP. The package is not published yet.
 
 ---
 
 ## Why
 
-Classic Spec-Driven Development forces teams to maintain heavy, evergreen Markdown that drifts from the code and conflicts under parallel work. A **context-first approach** takes a different path:
+Many AI coding workflows begin by creating a local Markdown specification. That recreates context teams already maintain elsewhere and introduces another artifact that can drift from the code. A **context-first approach** begins by reading the existing sources and creates a compact, temporary plan only when the task needs one:
 
 | Problem | Approach |
 | --- | --- |
